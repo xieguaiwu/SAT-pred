@@ -149,7 +149,18 @@ def templates() -> None:
 @click.option("--min-cluster-size", default=5, type=int)
 def templates_build(section: str, min_cluster_size: int) -> None:
     """数学题符号化 → embedding → 聚类 → 模板词典。"""
-    _todo("templates build")
+    cfg = _cfg()
+    conn = init_db(cfg.db_path)
+    from .audit.templates import build_template_clusters, template_freq_table
+    tcfg = dict(cfg.section("templates"))
+    tcfg["min_cluster_size"] = min_cluster_size
+    out = build_template_clusters(conn, {"templates": tcfg})
+    if out.get("fallback"):
+        click.echo(f"⚠️ 模板聚类降级: {out.get('reason', 'unknown')}")
+        return
+    click.echo(f"✅ 模板聚类: {out['n_clusters']} 簇, 噪声 {out['n_noise']} 题")
+    fdf = template_freq_table(conn)
+    click.echo(fdf.to_string(index=False))
 
 
 @main.command()
