@@ -76,3 +76,20 @@ def test_radar_empty_db_descriptive(tmp_path, monkeypatch):
     result = CliRunner().invoke(main, ["radar", "--no-llm"])
     assert result.exit_code == 0
     assert "descriptive" in result.output or "无" in result.output
+
+
+def test_report_writes_file(tmp_path, monkeypatch):
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    db = tmp_path / "data" / "rep.db"
+    monkeypatch.chdir(root)
+    cfg = _fake_cfg(db)
+    monkeypatch.setattr("satpred.cli._cfg", lambda: cfg)
+    CliRunner().invoke(main, ["collect", "--synth"])
+    result = CliRunner().invoke(main, ["report", "--period", "quarterly",
+                                       "--month", "2026-08"])
+    assert result.exit_code == 0
+    out = cfg.reports_dir / "report-2026-08.md"
+    assert out.exists()
+    text = out.read_text(encoding="utf-8")
+    assert "审计面板" in text and "免责声明" in text

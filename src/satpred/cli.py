@@ -313,7 +313,13 @@ def backtest(route: str, from_: str | None, to: str | None, show: bool) -> None:
 @click.option("--month", default=None, help="报告归属月 YYYY-MM（默认当前月）")
 def report(period: str, month: str | None) -> None:
     """生成报告：审计面板 + 雷达区 + 质量声明 + 免责声明。"""
-    _todo("report")
+    cfg = _cfg()
+    conn = init_db(cfg.db_path)
+    if month is None:
+        month = pd.Timestamp.now().strftime("%Y-%m")
+    from .report.render import render_report
+    path = render_report(conn, cfg, month)
+    click.echo(f"✅ 报告已生成: {path}")
 
 
 @main.command()
@@ -336,7 +342,21 @@ def sessions() -> None:
 @click.option("--region", default=None, help="US | INTL | APAC | ...")
 def sessions_ls(region: str | None) -> None:
     """场次清单（日期、地区、回忆量、感知难度）。"""
-    _todo("sessions ls")
+    cfg = _cfg()
+    conn = init_db(cfg.db_path)
+    sql = ("SELECT exam_date, region, n_recalls, perceived_difficulty, "
+           "perceived_difficulty_votes FROM sessions")
+    args: tuple = ()
+    if region:
+        sql += " WHERE region=?"
+        args = (region,)
+    rows = conn.execute(sql + " ORDER BY exam_date", args).fetchall()
+    if not rows:
+        click.echo("（无场次记录）")
+        return
+    for r in rows:
+        click.echo(f"{r['exam_date']}  {r['region']}  recalls={r['n_recalls']}  "
+                   f"难度={r['perceived_difficulty']} (votes={r['perceived_difficulty_votes']})")
 
 
 def _load_model(route: str):
