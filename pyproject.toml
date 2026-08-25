@@ -1,6 +1,6 @@
 [project]
 name = "satpred"
-version = "0.1.0"
+version = "1.0.0"
 description = "SAT 技能/模板分析 + 备考覆盖审计 + 趋势雷达（非押题工具）"
 requires-python = ">=3.10"
 dependencies = [
