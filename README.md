@@ -23,6 +23,7 @@ python3 -m pytest                   # 运行测试
 - `docs/TAXONOMY.md` — SAT 标注体系（事实源）
 - `docs/DESIGN_DECISIONS.md` — 关键取舍与 kill 阈值
 - `docs/EVALUATION.md` — 雅思→SAT 迁移评估
+- `docs/EVALUATION_COMPLIANCE.md` — 架构对评估结论的逐条落实清单
 - `docs/PLAN.md` — 实施计划（逐任务 Gate）
 
 ## 合规红线
