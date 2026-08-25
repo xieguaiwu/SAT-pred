@@ -22,3 +22,8 @@
 - name: synth
   enabled: false
   adapter: satpred.collector.synth.SynthAdapter
+- name: latex-recall
+  enabled: true
+  schedule: manual
+  adapter: satpred.collector.latex_recall.LatexRecallAdapter
+  root_dir: ~/高一/英语/SAT
