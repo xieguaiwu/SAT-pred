@@ -1,6 +1,7 @@
 """CLI 入口（ARCHITECTURE §6.5）：
 
     sat collect    [--source NAME] [--since DATE] [--synth]
+    sat import-pdf [--pdf-dir DIR] [--out-dir DIR] [--test N]
     sat annotate   [--section rw|math] [--use-l3]
     sat audit      [--section rw|math|all] [--format md|json]
     sat templates  build [--section math] [--min-cluster-size N]
@@ -116,6 +117,46 @@ def collect(source: str | None, since: str, synth: bool) -> None:
 
     click.echo(f"题库总计: {conn.execute('SELECT COUNT(*) n FROM questions').fetchone()['n']} 题"
                f"（本次新增 {total_new}, 重复 {total_dup}）")
+
+
+@main.command()
+@click.option("--pdf-dir", default="data/raw/practice_tests",
+              help="线性卷 PDF 目录")
+@click.option("--out-dir", default="data/imports/practice_tests",
+              help="导入 JSON 输出目录")
+@click.option("--test", "test_no", default=None, type=int,
+              help="只解析指定卷号（如 4）")
+@click.option("--manifest", default="docs/practice_tests_manifest.json",
+              help="资产清单输出路径")
+def import_pdf(pdf_dir: str, out_dir: str, test_no: int | None, manifest: str) -> None:
+    """解析官方线性练习卷 PDF → practice-tests 导入 JSON + 资产清单。
+
+    不解析答案键（官方卷不含）；图依赖题标 figure 跳过；失败题宁缺毋滥。
+    """
+    cfg = _cfg()
+    cfg.ensure_dirs()
+    from .collector.pdf_parse import (SourceError, parse_pdf_dir,
+                                       update_manifest, write_import_json)
+    results = []
+    for res in parse_pdf_dir(pdf_dir):
+        if test_no is not None and f"-{test_no}-" not in res.test_id:
+            continue
+        results.append(res)
+    if not results:
+        click.echo("⚠️ 未找到可解析的 PDF（sat-practice-test-*-digital.pdf）", err=True)
+        return
+    for res in results:
+        t = res.total()
+        written = write_import_json(res, out_dir)
+        click.echo(f"✅ {res.test_id}: 模块 {len(res.modules)} | "
+                   f"题号 {t['anchors']} | 入库 {t['kept']} | 跳过 {t['skipped']} "
+                   f"{t['reasons'] or ''}")
+        for s in res.modules:
+            mark = "✓" if s.seq_ok else "✗序列异常"
+            click.echo(f"   {s.section}-m{s.module}: 题 {s.n_anchors} 入 {s.n_kept} "
+                       f"跳 {s.n_skipped} {s.skip_reasons or ''} {mark}")
+    man = update_manifest(results, manifest)
+    click.echo(f"📋 资产清单: {man}")
 
 
 @main.command()

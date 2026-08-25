@@ -1,0 +1,995 @@
+{
+  "generated_at": "2026-08-25T14:44:11",
+  "source_note": "College Board 官方公开线性练习卷（satsuite.collegeboard.org），PDF 不可变快照存 data/raw/practice_tests/；不含答案键（评分在线上，本系统不抓取）。",
+  "tests": [
+    {
+      "test": "sat-practice-test-10-digital",
+      "url": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-10-digital.pdf",
+      "file": "data/raw/practice_tests/sat-practice-test-10-digital.pdf",
+      "sha256": "4dda8203caba0f4a377f6b0ff72b194799483cd39e3145e96f68dfc872d1cc2c",
+      "bytes": 3812631,
+      "pages": 56,
+      "parsed_at": "2026-08-25T14:44:11",
+      "modules": [
+        {
+          "section": "rw",
+          "module": 1,
+          "pages": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "n_questions": 33,
+          "n_kept": 32,
+          "n_skipped": 1,
+          "skip_reasons": {
+            "figure": 1
+          },
+          "seq_ok": true,
+          "multi_page_questions": 1,
+          "choice_anomalies": 0
+        },
+        {
+          "section": "rw",
+          "module": 2,
+          "pages": [
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "n_questions": 33,
+          "n_kept": 30,
+          "n_skipped": 3,
+          "skip_reasons": {
+            "figure": 3
+          },
+          "seq_ok": true,
+          "multi_page_questions": 1,
+          "choice_anomalies": 0
+        },
+        {
+          "section": "math",
+          "module": 1,
+          "pages": [
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "n_questions": 27,
+          "n_kept": 15,
+          "n_skipped": 12,
+          "skip_reasons": {
+            "figure": 12
+          },
+          "seq_ok": true,
+          "multi_page_questions": 1,
+          "choice_anomalies": 1
+        },
+        {
+          "section": "math",
+          "module": 2,
+          "pages": [
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56
+          ],
+          "n_questions": 27,
+          "n_kept": 15,
+          "n_skipped": 12,
+          "skip_reasons": {
+            "figure": 12
+          },
+          "seq_ok": true,
+          "multi_page_questions": 1,
+          "choice_anomalies": 2
+        }
+      ]
+    },
+    {
+      "test": "sat-practice-test-11-digital",
+      "url": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-11-digital.pdf",
+      "file": "data/raw/practice_tests/sat-practice-test-11-digital.pdf",
+      "sha256": "c5376d25a691f6774fa328a83516c068c226b33e3683055a0873e2fb7b0bd428",
+      "bytes": 2861637,
+      "pages": 52,
+      "parsed_at": "2026-08-25T14:44:11",
+      "modules": [
+        {
+          "section": "rw",
+          "module": 1,
+          "pages": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "n_questions": 33,
+          "n_kept": 32,
+          "n_skipped": 1,
+          "skip_reasons": {
+            "figure": 1
+          },
+          "seq_ok": true,
+          "multi_page_questions": 0,
+          "choice_anomalies": 0
+        },
+        {
+          "section": "rw",
+          "module": 2,
+          "pages": [
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "n_questions": 33,
+          "n_kept": 29,
+          "n_skipped": 4,
+          "skip_reasons": {
+            "figure": 3,
+            "no_choices": 1
+          },
+          "seq_ok": true,
+          "multi_page_questions": 1,
+          "choice_anomalies": 0
+        },
+        {
+          "section": "math",
+          "module": 1,
+          "pages": [
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41
+          ],
+          "n_questions": 27,
+          "n_kept": 19,
+          "n_skipped": 8,
+          "skip_reasons": {
+            "figure": 8
+          },
+          "seq_ok": true,
+          "multi_page_questions": 0,
+          "choice_anomalies": 2
+        },
+        {
+          "section": "math",
+          "module": 2,
+          "pages": [
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52
+          ],
+          "n_questions": 27,
+          "n_kept": 19,
+          "n_skipped": 8,
+          "skip_reasons": {
+            "figure": 8
+          },
+          "seq_ok": true,
+          "multi_page_questions": 1,
+          "choice_anomalies": 0
+        }
+      ]
+    },
+    {
+      "test": "sat-practice-test-4-digital",
+      "url": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-4-digital.pdf",
+      "file": "data/raw/practice_tests/sat-practice-test-4-digital.pdf",
+      "sha256": "5d4a55e241f46beec90c6f273c346be6b6d5231127d73068083d881aa2a37d7a",
+      "bytes": 10537564,
+      "pages": 56,
+      "parsed_at": "2026-08-25T14:44:11",
+      "modules": [
+        {
+          "section": "rw",
+          "module": 1,
+          "pages": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "n_questions": 33,
+          "n_kept": 30,
+          "n_skipped": 3,
+          "skip_reasons": {
+            "figure": 3
+          },
+          "seq_ok": true,
+          "multi_page_questions": 0,
+          "choice_anomalies": 0
+        },
+        {
+          "section": "rw",
+          "module": 2,
+          "pages": [
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "n_questions": 33,
+          "n_kept": 32,
+          "n_skipped": 1,
+          "skip_reasons": {
+            "figure": 1
+          },
+          "seq_ok": true,
+          "multi_page_questions": 1,
+          "choice_anomalies": 0
+        },
+        {
+          "section": "math",
+          "module": 1,
+          "pages": [
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ],
+          "n_questions": 27,
+          "n_kept": 21,
+          "n_skipped": 6,
+          "skip_reasons": {
+            "figure": 6
+          },
+          "seq_ok": true,
+          "multi_page_questions": 0,
+          "choice_anomalies": 1
+        },
+        {
+          "section": "math",
+          "module": 2,
+          "pages": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56
+          ],
+          "n_questions": 27,
+          "n_kept": 21,
+          "n_skipped": 6,
+          "skip_reasons": {
+            "figure": 6
+          },
+          "seq_ok": true,
+          "multi_page_questions": 1,
+          "choice_anomalies": 1
+        }
+      ]
+    },
+    {
+      "test": "sat-practice-test-5-digital",
+      "url": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-5-digital.pdf",
+      "file": "data/raw/practice_tests/sat-practice-test-5-digital.pdf",
+      "sha256": "1dc2a1f5cbae120433b84417306d68b4f1917f5a0283838f95aad145a86d269f",
+      "bytes": 4093468,
+      "pages": 56,
+      "parsed_at": "2026-08-25T14:44:11",
+      "modules": [
+        {
+          "section": "rw",
+          "module": 1,
+          "pages": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "n_questions": 33,
+          "n_kept": 32,
+          "n_skipped": 1,
+          "skip_reasons": {
+            "figure": 1
+          },
+          "seq_ok": true,
+          "multi_page_questions": 1,
+          "choice_anomalies": 0
+        },
+        {
+          "section": "rw",
+          "module": 2,
+          "pages": [
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "n_questions": 33,
+          "n_kept": 30,
+          "n_skipped": 3,
+          "skip_reasons": {
+            "figure": 2,
+            "no_choices": 1
+          },
+          "seq_ok": true,
+          "multi_page_questions": 1,
+          "choice_anomalies": 0
+        },
+        {
+          "section": "math",
+          "module": 1,
+          "pages": [
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41
+          ],
+          "n_questions": 27,
+          "n_kept": 14,
+          "n_skipped": 13,
+          "skip_reasons": {
+            "figure": 13
+          },
+          "seq_ok": true,
+          "multi_page_questions": 0,
+          "choice_anomalies": 1
+        },
+        {
+          "section": "math",
+          "module": 2,
+          "pages": [
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56
+          ],
+          "n_questions": 27,
+          "n_kept": 16,
+          "n_skipped": 11,
+          "skip_reasons": {
+            "figure": 11
+          },
+          "seq_ok": true,
+          "multi_page_questions": 1,
+          "choice_anomalies": 0
+        }
+      ]
+    },
+    {
+      "test": "sat-practice-test-6-digital",
+      "url": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-6-digital.pdf",
+      "file": "data/raw/practice_tests/sat-practice-test-6-digital.pdf",
+      "sha256": "8875ed0d09ae88a42aa7464897c10adc1ac5a1d90eb3f72c59de7d9926860cb4",
+      "bytes": 3380208,
+      "pages": 56,
+      "parsed_at": "2026-08-25T14:44:11",
+      "modules": [
+        {
+          "section": "rw",
+          "module": 1,
+          "pages": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "n_questions": 33,
+          "n_kept": 30,
+          "n_skipped": 3,
+          "skip_reasons": {
+            "figure": 3
+          },
+          "seq_ok": true,
+          "multi_page_questions": 1,
+          "choice_anomalies": 0
+        },
+        {
+          "section": "rw",
+          "module": 2,
+          "pages": [
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "n_questions": 33,
+          "n_kept": 31,
+          "n_skipped": 2,
+          "skip_reasons": {
+            "figure": 1,
+            "no_choices": 1
+          },
+          "seq_ok": true,
+          "multi_page_questions": 0,
+          "choice_anomalies": 0
+        },
+        {
+          "section": "math",
+          "module": 1,
+          "pages": [
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ],
+          "n_questions": 27,
+          "n_kept": 12,
+          "n_skipped": 15,
+          "skip_reasons": {
+            "figure": 15
+          },
+          "seq_ok": true,
+          "multi_page_questions": 0,
+          "choice_anomalies": 2
+        },
+        {
+          "section": "math",
+          "module": 2,
+          "pages": [
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56
+          ],
+          "n_questions": 27,
+          "n_kept": 13,
+          "n_skipped": 14,
+          "skip_reasons": {
+            "figure": 14
+          },
+          "seq_ok": true,
+          "multi_page_questions": 1,
+          "choice_anomalies": 4
+        }
+      ]
+    },
+    {
+      "test": "sat-practice-test-7-digital",
+      "url": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-7-digital.pdf",
+      "file": "data/raw/practice_tests/sat-practice-test-7-digital.pdf",
+      "sha256": "143e32c84c0ab481e21d5736763b6504fadbb4067fcb381520816c179c9257a0",
+      "bytes": 4652515,
+      "pages": 56,
+      "parsed_at": "2026-08-25T14:44:11",
+      "modules": [
+        {
+          "section": "rw",
+          "module": 1,
+          "pages": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ],
+          "n_questions": 33,
+          "n_kept": 29,
+          "n_skipped": 4,
+          "skip_reasons": {
+            "figure": 3,
+            "no_choices": 1
+          },
+          "seq_ok": true,
+          "multi_page_questions": 1,
+          "choice_anomalies": 0
+        },
+        {
+          "section": "rw",
+          "module": 2,
+          "pages": [
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "n_questions": 33,
+          "n_kept": 33,
+          "n_skipped": 0,
+          "skip_reasons": {},
+          "seq_ok": true,
+          "multi_page_questions": 0,
+          "choice_anomalies": 0
+        },
+        {
+          "section": "math",
+          "module": 1,
+          "pages": [
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41
+          ],
+          "n_questions": 27,
+          "n_kept": 13,
+          "n_skipped": 14,
+          "skip_reasons": {
+            "figure": 14
+          },
+          "seq_ok": true,
+          "multi_page_questions": 0,
+          "choice_anomalies": 3
+        },
+        {
+          "section": "math",
+          "module": 2,
+          "pages": [
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56
+          ],
+          "n_questions": 27,
+          "n_kept": 10,
+          "n_skipped": 17,
+          "skip_reasons": {
+            "figure": 17
+          },
+          "seq_ok": true,
+          "multi_page_questions": 1,
+          "choice_anomalies": 0
+        }
+      ]
+    },
+    {
+      "test": "sat-practice-test-8-digital",
+      "url": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-8-digital.pdf",
+      "file": "data/raw/practice_tests/sat-practice-test-8-digital.pdf",
+      "sha256": "b1599121d38fd6f1f3207774c4bad4d73aceac43dd46ad3dd95f08c60f145b63",
+      "bytes": 4561022,
+      "pages": 56,
+      "parsed_at": "2026-08-25T14:44:11",
+      "modules": [
+        {
+          "section": "rw",
+          "module": 1,
+          "pages": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "n_questions": 33,
+          "n_kept": 31,
+          "n_skipped": 2,
+          "skip_reasons": {
+            "no_choices": 2
+          },
+          "seq_ok": true,
+          "multi_page_questions": 1,
+          "choice_anomalies": 1
+        },
+        {
+          "section": "rw",
+          "module": 2,
+          "pages": [
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "n_questions": 33,
+          "n_kept": 32,
+          "n_skipped": 1,
+          "skip_reasons": {
+            "no_choices": 1
+          },
+          "seq_ok": true,
+          "multi_page_questions": 0,
+          "choice_anomalies": 0
+        },
+        {
+          "section": "math",
+          "module": 1,
+          "pages": [
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41
+          ],
+          "n_questions": 27,
+          "n_kept": 15,
+          "n_skipped": 12,
+          "skip_reasons": {
+            "figure": 12
+          },
+          "seq_ok": true,
+          "multi_page_questions": 0,
+          "choice_anomalies": 3
+        },
+        {
+          "section": "math",
+          "module": 2,
+          "pages": [
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56
+          ],
+          "n_questions": 27,
+          "n_kept": 15,
+          "n_skipped": 12,
+          "skip_reasons": {
+            "figure": 12
+          },
+          "seq_ok": true,
+          "multi_page_questions": 1,
+          "choice_anomalies": 3
+        }
+      ]
+    },
+    {
+      "test": "sat-practice-test-9-digital",
+      "url": "https://satsuite.collegeboard.org/media/pdf/sat-practice-test-9-digital.pdf",
+      "file": "data/raw/practice_tests/sat-practice-test-9-digital.pdf",
+      "sha256": "ff929c946ebfa8d8d7f199e52e1eb12d7cf7d68256b894846725df0da87a6d69",
+      "bytes": 3267006,
+      "pages": 56,
+      "parsed_at": "2026-08-25T14:44:11",
+      "modules": [
+        {
+          "section": "rw",
+          "module": 1,
+          "pages": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "n_questions": 33,
+          "n_kept": 30,
+          "n_skipped": 3,
+          "skip_reasons": {
+            "figure": 2,
+            "no_choices": 1
+          },
+          "seq_ok": true,
+          "multi_page_questions": 1,
+          "choice_anomalies": 0
+        },
+        {
+          "section": "rw",
+          "module": 2,
+          "pages": [
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ],
+          "n_questions": 33,
+          "n_kept": 33,
+          "n_skipped": 0,
+          "skip_reasons": {},
+          "seq_ok": true,
+          "multi_page_questions": 0,
+          "choice_anomalies": 0
+        },
+        {
+          "section": "math",
+          "module": 1,
+          "pages": [
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39
+          ],
+          "n_questions": 27,
+          "n_kept": 14,
+          "n_skipped": 13,
+          "skip_reasons": {
+            "figure": 13
+          },
+          "seq_ok": true,
+          "multi_page_questions": 0,
+          "choice_anomalies": 2
+        },
+        {
+          "section": "math",
+          "module": 2,
+          "pages": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56
+          ],
+          "n_questions": 27,
+          "n_kept": 15,
+          "n_skipped": 12,
+          "skip_reasons": {
+            "figure": 12
+          },
+          "seq_ok": true,
+          "multi_page_questions": 1,
+          "choice_anomalies": 2
+        }
+      ]
+    }
+  ]
+}

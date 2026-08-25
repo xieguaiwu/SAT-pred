@@ -16,7 +16,7 @@
 - name: reddit
   enabled: true
   schedule: post-exam+48h
-  adapter: satpred.collector.reddit.RedditAdapter
+  adapter: satpred.signals.reddit.RedditAdapter
   subreddit: SAT
   max_comments: 2000
 - name: synth
