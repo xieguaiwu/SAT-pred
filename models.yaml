@@ -1,0 +1,4 @@
+- name: radar
+  enabled: true
+  class: satpred.models.radar.RadarModel
+  description: "R1 场次版趋势雷达：Poisson z + Theil-Sen + Mann-Kendall（kill 裁决决定 predictive/descriptive）"

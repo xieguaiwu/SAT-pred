@@ -1,0 +1,54 @@
+paths:
+  raw_dir: data/raw
+  db_path: data/satpred.db
+  features_dir: data/features
+  reports_dir: reports
+
+spec:
+  as_of: "2026-08"
+  rw:  {II: 0.26, CS: 0.28, EI: 0.20, SEC: 0.26}
+  math: {ALG: 0.35, ADV: 0.35, PSDA: 0.15, GEO: 0.15}
+
+audit:
+  z_threshold: 2.0
+  alpha: 0.05
+  min_n_per_domain: 30
+  low_freq_threshold: 0.03
+  skill_equal_split_assumption: true
+
+templates:
+  embedding_model: "sentence-transformers/all-MiniLM-L6-v2"
+  min_cluster_size: 5
+  new_template_cos_threshold: 0.75
+  min_samples_for_cluster: 200
+
+radar:
+  ewma_halflife_sessions: 6
+  trend_window_sessions: 14
+  rising_topk: 5
+  min_recent_count: 3
+  w_z: 0.4
+  w_tau: 0.4
+  w_mk: 0.2
+  dirichlet_alpha: 2.0
+  n_bootstrap: 200
+
+kill:
+  min_eval_sessions: 10
+  top1_gain_pp: 3.0
+  p_at5_gain_pp: 5.0
+  min_sessions_per_2_months: 1
+  min_mentions: 3
+
+backtest:
+  eval_start: "2025-03"
+  eval_end: "2026-06"
+
+llm:
+  provider: ""
+  base_url: ""
+  model: ""
+  monthly_call_budget: 1000
+
+report:
+  disclaimer: "本系统输出为统计分析与趋势估计，基于官方样题与考生回忆等数据，存在回忆偏差与样本偏差。域占比引用 College Board 官方规格。输出仅供备考范围规划参考，不构成任何形式的考试内容承诺或押题。"

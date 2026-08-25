@@ -1,0 +1,34 @@
+[project]
+name = "satpred"
+version = "0.1.0"
+description = "SAT 技能/模板分析 + 备考覆盖审计 + 趋势雷达（非押题工具）"
+requires-python = ">=3.10"
+dependencies = [
+  "click>=8.1",
+  "pyyaml>=6.0",
+  "pandas>=2.0",
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "httpx>=0.27",
+  "jinja2>=3.1",
+  "matplotlib>=3.7",
+]
+
+[project.optional-dependencies]
+embed = ["sentence-transformers>=2.7"]
+cluster = ["umap-learn>=0.5", "hdbscan>=0.8"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+sat = "satpred.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
