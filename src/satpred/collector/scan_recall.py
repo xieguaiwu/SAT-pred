@@ -33,6 +33,25 @@ BOOK_DATES = {
 }
 
 _ANSWER_PAGE_HINT = re.compile(r"ANSWER\s*KEY|answer\s*explanation", re.I)
+_WATERMARK_RE = re.compile(r"SAT\\AP\\ALEVEL\\IGCSE\\DSE\\IB[^\n]*加微信[^\n]*|加微信[:：]?[^\n]*", re.I)
+_MODULE_RE = re.compile(r"Module\s+(One|Two|1|2)", re.I)
+_SECTION_RE = re.compile(r"(Reading\s*&?\s*and\s*Writing|Reading and Writing)", re.I)
+
+
+def _clean_header(header: str) -> str | None:
+    """从转录页眉提取有用信息：去水印，保留模块/板块。"""
+    if not header:
+        return None
+    h = _WATERMARK_RE.sub("", header).strip()
+    mod = _MODULE_RE.search(h)
+    sec = _SECTION_RE.search(h)
+    parts = []
+    if mod:
+        m = mod.group(1).lower()
+        parts.append("Module " + ("1" if m == "one" else "2" if m == "two" else m))
+    if sec:
+        parts.append(sec.group(1))
+    return " | ".join(parts) if parts else (h or None)
 
 
 class ScanRecallAdapter:
@@ -65,6 +84,7 @@ class ScanRecallAdapter:
                 text = q.stem
                 if q.passage:
                     text = q.passage + "\n\n" + q.stem
+                module = _clean_header(q.module or "")
                 if _ANSWER_PAGE_HINT.search(q.footer or ""):
                     continue
                 meta = {
@@ -72,7 +92,7 @@ class ScanRecallAdapter:
                     "recall_quality": "ocr-transcribed",
                     "date_precision": precision or "unknown",
                     "qtype": None,
-                    "adaptive_context": None,
+                    "adaptive_context": module,
                 }
                 if q.table:
                     meta["table_md"] = q.table

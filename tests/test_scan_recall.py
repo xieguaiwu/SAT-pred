@@ -162,3 +162,19 @@ class TestScanRecallAdapter:
                 continue
         # najun-set3 不在映射里 → None（诚实路径）
         assert "najun-set3" not in BOOK_DATES
+
+
+class TestHeaderClean:
+    def test_watermark_strip(self):
+        from satpred.collector.scan_recall import _clean_header
+        h = "SAT\\AP\\ALEVEL\\IGCSE\\DSE\\IB etc. 国际资料获取加微信: jjy347\nReading and Writing Module One"
+        out = _clean_header(h)
+        assert out is not None
+        assert "微信" not in out
+        assert "Module 1" in out
+        assert "Reading and Writing" in out
+
+    def test_clean_header_empty(self):
+        from satpred.collector.scan_recall import _clean_header
+        assert _clean_header("") is None
+        assert _clean_header("加微信：jjy347") is None
