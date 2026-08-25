@@ -100,6 +100,14 @@
 3. **sentence-transformers/hdbscan**：模板聚类完整版（当前降级路径）
 4. Google Trends R2 外部信号（海外节点）
 
+
+### 1.5 2026-08-25 最终状态确认
+
+- 数据库 2583 题 / 100% 标注；sessions 表 0 行（**Reddit 源跳过**，场次数据完全来自 questions.exam_date）
+- 模板词典 183 模板（L3 标注聚合恢复；服务器聚类验证一致）
+- najun-set3：年份不明（与 2025-06/2026-06/2025-05 无题干重叠），**诚实置空**不猜测
+- Reddit 源：代码就绪（OAuth/分页/信号聚合），用户决策跳过 → sources.yaml `enabled: false`
+
 ## 四、雷达可用性结论
 
 `sat backtest --route radar --from 2025-06 --to 2026-06` 已真实跑通：
