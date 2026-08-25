@@ -125,3 +125,102 @@ def l1_classify_math(text: str) -> dict[str, str | None]:
     return {"domain": _longest_match(_MATH_DOMAIN_RULES, text),
             "skill": _longest_match(_MATH_SKILL_RULES, text),
             "template_id": _longest_match(_MATH_TEMPLATE_RULES, text)}
+
+
+# ---- L2 统计层 ----
+class WordNB:
+    """词袋朴素贝叶斯（RW 用）。训练集只含预测时点之前的数据（调用方保证，防泄漏）。"""
+
+    def __init__(self, alpha: float = 1.0):
+        self.alpha = alpha
+        self.classes: list[str] = []
+        self.prior: dict[str, float] = {}
+        self.word_prob: dict[str, dict[str, float]] = {}
+
+    def fit(self, texts: list[str], labels: list[str]) -> "WordNB":
+        import math
+        self.classes = sorted(set(labels))
+        n = len(texts)
+        self.prior = {c: (sum(1 for l in labels if l == c) + 0.1) / (n + 0.1 * len(self.classes))
+                      for c in self.classes}
+        counts: dict[str, dict[str, int]] = {c: {} for c in self.classes}
+        vocab: set[str] = set()
+        for text, label in zip(texts, labels):
+            for w in set(self._tokens(text)):
+                counts[label][w] = counts[label].get(w, 0) + 1
+                vocab.add(w)
+        v = max(len(vocab), 1)
+        self.word_prob = {
+            c: {w: (counts[c].get(w, 0) + self.alpha) / (sum(counts[c].values()) + self.alpha * v)
+                for w in vocab}
+            for c in self.classes}
+        return self
+
+    def predict(self, text: str) -> str:
+        import math
+        best, best_score = None, -math.inf
+        for c in self.classes:
+            s = math.log(self.prior[c])
+            for w in set(self._tokens(text)):
+                p = self.word_prob[c].get(w)
+                if p is None:
+                    p = self.alpha / (self.alpha * (len(self.word_prob[c]) + 1) + self.alpha)
+                s += math.log(max(p, 1e-12))
+            if s > best_score:
+                best, best_score = c, s
+        return best or self.classes[0]
+
+    @staticmethod
+    def _tokens(text: str) -> list[str]:
+        return re.findall(r"[a-z']{2,}", text.lower())
+
+
+class CharNgramNB:
+    """字符 n-gram 朴素贝叶斯（Math 用；公式无空格分词，DESIGN_DECISIONS D-11）。"""
+
+    def __init__(self, n_range: tuple[int, int] = (3, 5), alpha: float = 1.0):
+        self.n_range = n_range
+        self.alpha = alpha
+        self.classes: list[str] = []
+        self.prior: dict[str, float] = {}
+        self.gram_prob: dict[str, dict[str, float]] = {}
+
+    def fit(self, texts: list[str], labels: list[str]) -> "CharNgramNB":
+        import math
+        self.classes = sorted(set(labels))
+        n = len(texts)
+        self.prior = {c: (sum(1 for l in labels if l == c) + 0.1) / (n + 0.1 * len(self.classes))
+                      for c in self.classes}
+        counts: dict[str, dict[str, int]] = {c: {} for c in self.classes}
+        vocab: set[str] = set()
+        for text, label in zip(texts, labels):
+            for g in set(self._tokens(text)):
+                counts[label][g] = counts[label].get(g, 0) + 1
+                vocab.add(g)
+        v = max(len(vocab), 1)
+        self.gram_prob = {
+            c: {g: (counts[c].get(g, 0) + self.alpha) / (sum(counts[c].values()) + self.alpha * v)
+                for g in vocab}
+            for c in self.classes}
+        return self
+
+    def predict(self, text: str) -> str:
+        import math
+        best, best_score = None, -math.inf
+        for c in self.classes:
+            s = math.log(self.prior[c])
+            for g in set(self._tokens(text)):
+                p = self.gram_prob[c].get(g)
+                if p is None:
+                    p = self.alpha / (self.alpha * (len(self.gram_prob[c]) + 1) + self.alpha)
+                s += math.log(max(p, 1e-12))
+            if s > best_score:
+                best, best_score = c, s
+        return best or self.classes[0]
+
+    def _tokens(self, text: str) -> list[str]:
+        t = text.lower()
+        grams: list[str] = []
+        for k in range(self.n_range[0], self.n_range[1] + 1):
+            grams += [t[i:i + k] for i in range(max(len(t) - k + 1, 1))]
+        return grams
