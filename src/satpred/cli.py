@@ -15,6 +15,7 @@ from __future__ import annotations
 import sys
 
 import click
+import numpy as np
 
 from . import __version__
 from .config import load_config
@@ -213,7 +214,50 @@ def radar(session: str | None, no_llm: bool) -> None:
 @click.option("--show", is_flag=True, help="打印逐场结果")
 def backtest(route: str, from_: str | None, to: str | None, show: bool) -> None:
     """Walk-forward 回测 + 基线 B1-B5 对照 + kill 裁决。"""
-    _todo("backtest")
+    cfg = _cfg()
+    conn = init_db(cfg.db_path)
+    bt = cfg.section("backtest")
+    from_ = from_ or bt.get("eval_start", "2025-03-01")
+    to = to or bt.get("eval_end", "2026-06-30")
+
+    from .eval.backtest import metrics_for, rising_metrics, run_backtest
+    from .eval.baselines import (b5_skill_dist, eval_sessions, longrun_skill_marginal,
+                                 persistence_skill_dist, uniform_skill_dist,
+                                 actual_skill_dist)
+    from .eval.kill import decide_mode
+
+    sessions = eval_sessions(conn, from_, to)
+    if not sessions:
+        click.echo("❌ 评估区间内无场次数据（先 sat collect）")
+        sys.exit(1)
+    click.echo(f"评估场次 {len(sessions)}: {sessions[0]} .. {sessions[-1]}")
+
+    # 对每个场次用各基线预测 → 与模型同口径聚合
+    baseline_agg: dict[str, dict] = {}
+    for name, fn in [("b1_uniform", uniform_skill_dist),
+                     ("b5_spec", b5_skill_dist)]:
+        metrics = []
+        for s in sessions:
+            dist = fn(conn, "math")
+            metrics.append(metrics_for(dist, actual_skill_dist(conn, s, "math")))
+        baseline_agg[name] = {k: float(np.mean([m[k] for m in metrics]))
+                              for k in ("top1", "top3", "kl", "brier", "ece")}
+
+    model = _load_model(route)
+    if model is None:
+        click.echo(f"❌ 模型 {route} 未注册", err=True)
+        sys.exit(1)
+    result = run_backtest(conn, model, sessions, "math")
+    agg = result["aggregate"]
+    click.echo(f"模型 {route}: " + " | ".join(f"{k}={v:.4f}" for k, v in agg.items()))
+    for name, vals in baseline_agg.items():
+        click.echo(f"  {name}: " + " | ".join(f"{k}={v:.4f}" for k, v in vals.items()))
+
+    mode, rep = decide_mode(agg, baseline_agg, len(sessions), cfg.data)
+    click.echo(f"kill 裁决: {mode}（{'；'.join(rep['reasons'])}）")
+    if show:
+        for row in result["by_session"]:
+            click.echo(f"  {row['session']}: top1={row['top1']:.3f} kl={row['kl']:.3f}")
 
 
 @main.command()
@@ -246,6 +290,21 @@ def sessions() -> None:
 def sessions_ls(region: str | None) -> None:
     """场次清单（日期、地区、回忆量、感知难度）。"""
     _todo("sessions ls")
+
+
+def _load_model(route: str):
+    """从 models.yaml 注册表加载模型实例。"""
+    cfg = _cfg()
+    entry = next((m for m in cfg.models
+                  if m["name"] == route and m.get("enabled", True)), None)
+    if entry is None:
+        return None
+    mod_name, cls_name = entry["class"].rsplit(".", 1)
+    mod = __import__(mod_name, fromlist=[cls_name])
+    cls = getattr(mod, cls_name)
+    params = cfg.section(route)
+    return cls(**{k: v for k, v in params.items()
+                  if k in cls.__init__.__code__.co_varnames})
 
 
 if __name__ == "__main__":
