@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.coverage
+
+# Virtualenv
+.venv/
+venv/
+
+# Secrets — never commit
+.env
+*.env
+secrets/
+auth.json
+*.pem
+*.key
+credentials*
+
+# Data & build artifacts (regenerable, not versioned)
+data/
+reports/
