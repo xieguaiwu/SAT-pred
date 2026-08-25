@@ -324,13 +324,13 @@ def report(period: str, month: str | None) -> None:
 
 @main.command()
 def quality() -> None:
-    """数据质量报告（基础版；完整版 Task 27 增强）。"""
+    """数据质量报告。"""
     cfg = _cfg()
     conn = init_db(cfg.db_path)
-    n = conn.execute("SELECT COUNT(*) n FROM questions").fetchone()["n"]
-    by_source = {r["source_type"]: r["n"] for r in conn.execute(
-        "SELECT source_type, COUNT(*) n FROM questions GROUP BY source_type")}
-    click.echo(f"n_questions={n} by_source={by_source}")
+    from .report.render import quality_metrics
+    q = quality_metrics(cfg, conn)
+    for k, v in q.items():
+        click.echo(f"  {k}: {v}")
 
 
 @main.group()
