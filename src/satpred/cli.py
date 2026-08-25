@@ -136,7 +136,42 @@ def annotate(section: str | None, use_l3: bool) -> None:
 @click.option("--format", "fmt", default="md", type=click.Choice(["md", "json"]))
 def audit(section: str, fmt: str) -> None:
     """MVP-A 确定性分析面板：spec 偏差 / 难度分布 / 覆盖缺口。"""
-    _todo("audit")
+    import json as _json
+    from datetime import datetime
+
+    cfg = _cfg()
+    conn = init_db(cfg.db_path)
+    from .audit.coverage import coverage_gaps
+    from .audit.difficulty import difficulty_stats
+    from .audit.spec_deviation import spec_deviation
+
+    sections = ["rw", "math"] if section == "all" else [section]
+    out = {}
+    for sec in sections:
+        payload = {
+            "spec_deviation": spec_deviation(conn, sec, cfg.data),
+            "difficulty": difficulty_stats(conn, sec),
+            "coverage": coverage_gaps(conn, sec, cfg.data),
+        }
+        out[sec] = payload
+        conn.execute(
+            "INSERT INTO audits(audit_type, section, computed_at, params_json, "
+            "payload_json) VALUES(?,?,?,?,?)",
+            ("panel", sec, datetime.now().isoformat(timespec="seconds"),
+             _json.dumps({"z_threshold": cfg.section("audit").get("z_threshold", 2.0)}),
+             _json.dumps(payload)))
+    conn.commit()
+    if fmt == "json":
+        click.echo(_json.dumps(out, ensure_ascii=False, indent=2))
+        return
+    for sec, payload in out.items():
+        click.echo(f"\n## {sec.upper()} spec 偏差（域级）")
+        for r in payload["spec_deviation"]["domain_rows"]:
+            mark = "⚠️" if r["flag"] else "  "
+            click.echo(f"{mark} {r['domain']}: 观测 {r['freq']:.1%} vs spec "
+                       f"{r['spec']:.1%} (z={r['z']})")
+        click.echo(f"覆盖缺口: 未覆盖 {len(payload['coverage']['uncovered_skills'])} 技能, "
+                   f"practice 缺位 {len(payload['coverage']['practice_missing'])} 技能")
 
 
 @main.group()

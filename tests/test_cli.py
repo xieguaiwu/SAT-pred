@@ -50,3 +50,18 @@ def test_quality_smoke(tmp_path, monkeypatch):
     result = CliRunner().invoke(main, ["quality"])
     assert result.exit_code == 0
     assert "n_questions" in result.output
+
+
+def test_audit_smoke(tmp_path, monkeypatch):
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    db = tmp_path / "data" / "audit.db"
+    monkeypatch.chdir(root)
+    monkeypatch.setattr("satpred.cli._cfg", lambda: _fake_cfg(db))
+    CliRunner().invoke(main, ["collect", "--synth"])
+    result = CliRunner().invoke(main, ["audit", "--section", "math", "--format", "json"])
+    assert result.exit_code == 0
+    import json
+    payload = json.loads(result.output)
+    # 输出为按 section 分组的嵌套结构：{"math": {"spec_deviation": ..., ...}}
+    assert "spec_deviation" in payload["math"] and "coverage" in payload["math"]
