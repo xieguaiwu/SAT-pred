@@ -30,11 +30,15 @@ python3 -m satpred.cli report --month 2026-08
 LLM 相关（L3/叙述）：`export DEEPSEEK_API_KEY=$(grep DEEPSEEK ~/Desktop/ML/IELTS-composition-pred/.env.local | cut -d= -f2)`；
 ⚠️ DeepSeek v4 默认开思考——调用必须 `chat_template_kwargs: {"thinking": false}` + max_tokens ≥500（scripts/l3_annotate.py 已内置）。
 
-## 服务器（可选项，已配置）
+## 服务器资产（2026-08-25 已全部归档本地，服务器已关停）
 
-- `ssh root@<SERVER_IP_REDACTED> -p 11824`（密码见用户，勿入 git）
-- `/opt/satpred/`：scripts（exam_worker/figure_worker/l3_annotate）、work/raw_*.json（OCR 原始转录）、l3/、proj/（模板聚类环境：transformers 4.46.3 + torch 2.2.2 + all-MiniLM-L6-v2 + hdbscan）
-- 本地 `data/raw/scan_recall/` 已同步全部 raw 快照；PDF 原卷在 `~/高一/英语/SAT/`
+- **密钥已从服务器清除**（本地备份齐全）；关键数据已拉回，无残留依赖
+- OCR 原始转录：`data/raw/scan_recall/raw_*.json` ×11（565 页 COUNT）
+- 图题转录：`data/figures/figure_out.json`（209 裁剪，208 可用）+ `data/figures/crops/`（209 PNG）+ `jobs.json`
+- L3 标注缓存：`data/l3_ckpt.json`（2378 条，1722 有效——失败行可复查/重试）
+- 服务器流水线脚本（可复现）：`scripts/sat_ocr_server/`（exam_worker / figure_worker / run_all.sh / test_vision.py）
+- 服务器运行日志：`data/server_logs/`（15 个：worker_*.log / figure_worker.log / l3_rw.log / l3_math.log / driver.log）
+- 扫描原卷 PDF 在 `~/高一/英语/SAT/`（source of truth）；服务器 `/opt/satpred/pdfs` 副本已弃
 
 ## 决策记录（重要）
 

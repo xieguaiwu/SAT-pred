@@ -108,6 +108,13 @@
 - najun-set3：年份不明（与 2025-06/2026-06/2025-05 无题干重叠），**诚实置空**不猜测
 - Reddit 源：代码就绪（OAuth/分页/信号聚合），用户决策跳过 → sources.yaml `enabled: false`
 
+
+### 1.6 服务器归档（2026-08-25 关停前全量拉回）
+
+- 原始转录 raw_*.json ×11、figure_out.json（209）、l3_ckpt.json（2378 条标注缓存）、
+  服务器脚本 ×4（scripts/sat_ocr_server/）、日志 ×15（data/server_logs/）已全部本地化
+- API key 已从服务器清除（本地备份齐全）；pages/ 中间渲染产物弃（原卷 PDF 在 ~/高一/英语/SAT/ 可重渲染）
+
 ## 四、雷达可用性结论
 
 `sat backtest --route radar --from 2025-06 --to 2026-06` 已真实跑通：
