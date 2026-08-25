@@ -224,3 +224,89 @@ class CharNgramNB:
         for k in range(self.n_range[0], self.n_range[1] + 1):
             grams += [t[i:i + k] for i in range(max(len(t) - k + 1, 1))]
         return grams
+
+
+# ---- 标注编排 ----
+def annotate_batch(conn, section: str | None = None, use_l3: bool = False,
+                   cfg_llm: dict | None = None) -> dict:
+    """对 questions 未标注行执行标注流水线。返回统计。
+
+    规则：annotated_by='official' 跳过；L2 训练集 = 已标注行（≥30 才启用）；
+    L3 失败回退 L2/L1；全不中 → fallback（domain 置 NULL 保持待标）。
+    """
+    stats = {"l1": 0, "l2": 0, "l3": 0, "fallback": 0, "skipped_official": 0}
+    where = "annotated_by IS NULL"
+    args: tuple = ()
+    if section:
+        where += " AND section=?"
+        args = (section,)
+    rows = conn.execute(
+        f"SELECT qid, section, text_en, domain, skill FROM questions WHERE {where}",
+        args).fetchall()
+
+    # 官方行计数（无论 section 过滤与否）
+    stats["skipped_official"] = conn.execute(
+        "SELECT COUNT(*) n FROM questions WHERE annotated_by='official'").fetchone()["n"]
+
+    labeled = conn.execute(
+        "SELECT text_en, section, domain FROM questions "
+        "WHERE annotated_by IS NOT NULL AND domain IS NOT NULL").fetchall()
+
+    def _build_l2(sec: str):
+        rows_sec = [r for r in labeled if r["section"] == sec]
+        if len(rows_sec) < 30:
+            return None
+        if sec == "rw":
+            return WordNB().fit([r["text_en"] for r in rows_sec],
+                                [r["domain"] for r in rows_sec])
+        return CharNgramNB().fit([r["text_en"] for r in rows_sec],
+                                 [r["domain"] for r in rows_sec])
+
+    nb_rw, nb_math = None, None
+    for r in rows:
+        sec = r["section"]
+        if sec == "rw":
+            res = l1_classify_rw(r["text_en"])
+            domain, qtype, skill, tpl = res["domain"], res["qtype"], None, None
+        else:
+            res = l1_classify_math(r["text_en"])
+            domain, qtype, skill, tpl = (res["domain"], None,
+                                         res["skill"], res["template_id"])
+        method = "rule"
+        if domain is None:
+            if sec == "rw":
+                if nb_rw is None:
+                    nb_rw = _build_l2("rw")
+                if nb_rw:
+                    domain = nb_rw.predict(r["text_en"])
+                    method = "nb"
+            else:
+                if nb_math is None:
+                    nb_math = _build_l2("math")
+                if nb_math:
+                    domain = nb_math.predict(r["text_en"])
+                    method = "nb"
+        if domain is None:
+            stats["fallback"] += 1
+            continue  # 保持未标注，等 L3 人工批次
+        if use_l3 and cfg_llm:
+            from ..report.llm import l3_classify
+            try:
+                out = l3_classify(r["text_en"], sec, cfg_llm)
+                if out and out.get("domain"):
+                    domain = out["domain"]
+                    if sec == "rw":
+                        qtype = out.get("qtype") or qtype
+                    else:
+                        skill = out.get("skill") or skill
+                        tpl = out.get("template_id") or tpl
+                    method = "llm"
+            except Exception:
+                pass
+        conn.execute(
+            "UPDATE questions SET domain=?, qtype=?, skill=?, template_id=?, "
+            "annotated_by=? WHERE qid=?",
+            (domain, qtype, skill, tpl, method, r["qid"]))
+        stats["l1" if method == "rule" else ("l2" if method == "nb" else "l3")] += 1
+    conn.commit()
+    return stats
