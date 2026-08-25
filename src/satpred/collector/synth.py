@@ -63,6 +63,17 @@ _DOMAIN_BY_SECTION = {"math": ["ALG", "ADV", "PSDA", "GEO"],
                       "rw": ["II", "CS", "EI", "SEC"]}
 
 
+def _qcode(i: int) -> str:
+    """题号 → 两位以上字母码（AA, AB, ...）：数学归一化只统一单字母变量，
+    多位字母码可幸存，保证每条合成题 qid 唯一（数字编号会被 NUM 遮蔽）。"""
+    n = i + 27  # 从 "AA" 起，避免单字母被归一化成 x
+    out = ""
+    while n > 0:
+        n, r = divmod(n - 1, 26)
+        out = chr(ord("A") + r) + out
+    return out
+
+
 class SynthAdapter:
     name = "synth"
 
@@ -89,7 +100,7 @@ class SynthAdapter:
                     source="synth",
                     source_url=f"synth://{section}/{i}",
                     fetched_at=datetime.now().isoformat(timespec="seconds"),
-                    raw_text=rng.choice(stems[domain]),
+                    raw_text=f"{rng.choice(stems[domain])} [{_qcode(i)}]",
                     raw_html_path=None,
                     exam_date_hint=exam_dt.strftime("%Y-%m-%d"),
                     section_hint=section,

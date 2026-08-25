@@ -4,6 +4,18 @@ from __future__ import annotations
 from click.testing import CliRunner
 
 from satpred.cli import main
+from satpred.db import init_db
+
+
+def _fake_cfg(db_path):
+    from pathlib import Path
+    from satpred.config import Config
+    root = Path(__file__).resolve().parents[1]
+    return Config(root=root,
+                  data={"paths": {"raw_dir": "data/raw", "db_path": str(db_path),
+                                   "features_dir": "data/features",
+                                   "reports_dir": "reports"}},
+                  sources=[], models=[])
 
 
 def test_help_lists_all_commands():
@@ -13,3 +25,17 @@ def test_help_lists_all_commands():
     for cmd in ("collect", "annotate", "audit", "templates", "radar",
                 "backtest", "report", "quality", "sessions"):
         assert cmd in result.output
+
+
+def test_collect_synth_end_to_end(tmp_path, monkeypatch):
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    db = tmp_path / "data" / "test.db"
+    monkeypatch.chdir(root)
+    cfg = _fake_cfg(db)
+    monkeypatch.setattr("satpred.cli._cfg", lambda: cfg)
+    result = CliRunner().invoke(main, ["collect", "--synth"])
+    assert result.exit_code == 0
+    conn = init_db(db)
+    n = conn.execute("SELECT COUNT(*) n FROM questions").fetchone()[0]
+    assert n >= 40

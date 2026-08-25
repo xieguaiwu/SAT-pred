@@ -17,6 +17,12 @@ import sys
 import click
 
 from . import __version__
+from .config import load_config
+from .db import init_db
+
+
+def _cfg():
+    return load_config()
 
 
 @click.group()
@@ -36,7 +42,78 @@ def _todo(cmd: str) -> None:
 @click.option("--synth", is_flag=True, help="使用合成数据源（测试/演示）")
 def collect(source: str | None, since: str, synth: bool) -> None:
     """采集 → 清洗 → 入库 → 标注（全管道）。"""
-    _todo("collect")
+    import json as _json
+
+    cfg = _cfg()
+    cfg.ensure_dirs()
+    conn = init_db(cfg.db_path)
+    from .taxonomy import seed_taxonomy
+    seed_taxonomy(conn)
+    from .collector.base import SourceError
+    from .pipeline.clean import clean_raw
+
+    adapters: list[tuple[str, object]] = []
+    if synth:
+        from .collector.synth import SynthAdapter
+        adapters.append(("synth", SynthAdapter()))
+    else:
+        for s in cfg.sources:
+            if source and s["name"] != source:
+                continue
+            if not source and not s.get("enabled", True):
+                continue
+            try:
+                mod_name, cls_name = s["adapter"].rsplit(".", 1)
+                mod = __import__(mod_name, fromlist=[cls_name])
+                cls = getattr(mod, cls_name)
+                init_vars = set(cls.__init__.__code__.co_varnames)
+                kwargs = {k: v for k, v in s.items()
+                          if k not in ("name", "enabled", "schedule", "adapter")
+                          and k in init_vars}
+                adapters.append((s["name"], cls(**kwargs)))
+            except Exception as e:  # noqa: BLE001 —— 单源加载失败不阻断
+                click.echo(f"⚠️ 源 {s['name']} 加载失败: {e}", err=True)
+
+    total_new, total_dup = 0, 0
+    for name, adapter in adapters:
+        try:
+            raw_items = adapter.fetch(since, cfg.raw_dir)
+        except SourceError as e:
+            click.echo(f"⚠️ 源 {name} 抓取失败（跳过，不影响其他源）: {e}", err=True)
+            continue
+        new, dup = 0, 0
+        for rq in raw_items:
+            row = clean_raw(rq)
+            old = conn.execute(
+                "SELECT source FROM questions WHERE qid=?", (row["qid"],)).fetchone()
+            if old:
+                srcs = _json.loads(old["source"] or "[]")
+                if row["source"] not in srcs:
+                    srcs.append(row["source"])
+                    conn.execute("UPDATE questions SET source=? WHERE qid=?",
+                                 (_json.dumps(srcs), row["qid"]))
+                dup += 1
+                continue
+            cols = ["qid", "section", "exam_date", "date_precision", "region",
+                    "source_type", "domain", "skill", "qtype", "template_id",
+                    "difficulty", "difficulty_source", "adaptive_context",
+                    "text_en", "options_json", "text_orig", "source",
+                    "source_url", "recall_quality", "annotated_by", "collected_at"]
+            conn.execute(
+                f"INSERT INTO questions({','.join(cols)}) "
+                f"VALUES({','.join('?' * len(cols))})",
+                [row[c] for c in cols])
+            # source 列统一存 JSON 列表（多源互证合并，Global Constraint 8）
+            conn.execute("UPDATE questions SET source=? WHERE qid=?",
+                         (_json.dumps([row["source"]]), row["qid"]))
+            new += 1
+        conn.commit()
+        total_new += new
+        total_dup += dup
+        click.echo(f"✅ {name}: 新增 {new} 题, 跳过重复 {dup} 题")
+
+    click.echo(f"题库总计: {conn.execute('SELECT COUNT(*) n FROM questions').fetchone()['n']} 题"
+               f"（本次新增 {total_new}, 重复 {total_dup}）")
 
 
 @main.command()
