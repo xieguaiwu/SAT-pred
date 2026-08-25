@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import json
 import sqlite3
 from datetime import datetime
 from pathlib import Path
@@ -77,9 +78,15 @@ def quality_metrics(cfg, conn: sqlite3.Connection) -> dict:
         "SELECT source_type, COUNT(*) n FROM questions GROUP BY source_type")}
     n_ann = conn.execute(
         "SELECT COUNT(*) n FROM questions WHERE annotated_by IS NOT NULL").fetchone()["n"]
-    multi = conn.execute(
-        "SELECT COUNT(*) n FROM questions WHERE source LIKE '%,%' "
-        "OR source LIKE '[%' ").fetchone()["n"]
+    # source 列统一存 JSON 列表（collect 接线）：解析列表长度 >1 才算多源互证
+    multi = 0
+    for r in conn.execute("SELECT source FROM questions WHERE source IS NOT NULL"):
+        try:
+            srcs = json.loads(r["source"] or "[]")
+            multi += 1 if isinstance(srcs, list) and len(srcs) > 1 else 0
+        except (ValueError, TypeError):
+            s = r["source"] or ""
+            multi += 1 if ("," in s or s.startswith("[")) else 0
     end = conn.execute(
         "SELECT MAX(exam_date) d FROM questions WHERE exam_date != ''").fetchone()["d"]
     return {"n_questions": n, "by_source_type": by_source,
