@@ -65,3 +65,14 @@ def test_audit_smoke(tmp_path, monkeypatch):
     payload = json.loads(result.output)
     # 输出为按 section 分组的嵌套结构：{"math": {"spec_deviation": ..., ...}}
     assert "spec_deviation" in payload["math"] and "coverage" in payload["math"]
+
+
+def test_radar_empty_db_descriptive(tmp_path, monkeypatch):
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    db = tmp_path / "data" / "radar.db"
+    monkeypatch.chdir(root)
+    monkeypatch.setattr("satpred.cli._cfg", lambda: _fake_cfg(db))
+    result = CliRunner().invoke(main, ["radar", "--no-llm"])
+    assert result.exit_code == 0
+    assert "descriptive" in result.output or "无" in result.output

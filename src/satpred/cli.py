@@ -16,6 +16,7 @@ import sys
 
 import click
 import numpy as np
+import pandas as pd
 
 from . import __version__
 from .config import load_config
@@ -204,7 +205,53 @@ def templates_build(section: str, min_cluster_size: int) -> None:
 @click.option("--no-llm", is_flag=True, help="跳过 LLM 叙述")
 def radar(session: str | None, no_llm: bool) -> None:
     """MVP-B 场次趋势雷达（kill 裁决决定 predictive/descriptive）。"""
-    _todo("radar")
+    cfg = _cfg()
+    conn = init_db(cfg.db_path)
+    from .features.session_counts import (session_difficulty_series,
+                                          session_skill_counts)
+    from .models.radar import RadarModel
+
+    df = session_skill_counts(conn, "math")
+    if df.empty:
+        click.echo("⚠️ 无回忆数据（先 sat collect --synth 或 reddit 源），"
+                   "雷达未产出——审计面板不受影响")
+        return
+    sessions = sorted(df["exam_date"].unique())
+    target = session or sessions[-1]
+    diff = session_difficulty_series(conn)
+
+    # K2 数据管道检查：近 2 个月 ≥1 场次、每场次 ≥min_mentions 条
+    kcfg = cfg.data.get("kill", {})
+    min_mentions = int(kcfg.get("min_mentions", 3))
+    recent = [s for s in sessions
+              if s >= (pd.Timestamp(target) - pd.DateOffset(months=2)).strftime("%Y-%m-%d")]
+    ok_recent = sum(1 for s in recent
+                    if int(df[df["exam_date"] == s]["n"].sum()) >= min_mentions)
+    if ok_recent < int(kcfg.get("min_sessions_per_2_months", 1)):
+        click.echo("⚠️ K2 触发：近 2 个月回忆信号不足，雷达停止产出")
+        return
+
+    model = _load_model("radar") or RadarModel()
+    model.fit(df)
+    pred = model.predict(target)
+    click.echo(f"# SAT Math 场次雷达 · {target}")
+    click.echo(f"mode: {pred.mode}（模型默认 descriptive，回测 kill 裁决决定）")
+    click.echo("\n## 技能提及分布（Dirichlet 平滑，90% CI）")
+    for k, p in sorted(pred.dist.items(), key=lambda kv: -kv[1]):
+        lo, hi = pred.ci.get(k, (0.0, 0.0))
+        click.echo(f"  {k}: {p*100:.1f}% [{lo*100:.1f}%–{hi*100:.1f}%]")
+    click.echo("\n## 技能升温榜")
+    if pred.rising:
+        for i, r in enumerate(pred.rising, 1):
+            click.echo(f"  {i}. {r.key}: r={r.score:.3f} "
+                       f"(近3场 {r.recent_count}, t={r.trend_t:.2f})")
+    else:
+        click.echo("  _近期无技能达到准入门槛（数据稀疏）_")
+    if not diff.empty:
+        click.echo("\n## 感知难度时序（末 5 场）")
+        for r in diff.tail(5).itertuples():
+            click.echo(f"  {r.exam_date}: {r.perceived_difficulty:.2f} "
+                       f"(votes={r.votes})")
 
 
 @main.command()
