@@ -122,7 +122,13 @@ def collect(source: str | None, since: str, synth: bool) -> None:
 @click.option("--use-l3", is_flag=True, help="启用 LLM 标注")
 def annotate(section: str | None, use_l3: bool) -> None:
     """对未标注题目执行标注流水线（L1→L2→L3）。"""
-    _todo("annotate")
+    cfg = _cfg()
+    conn = init_db(cfg.db_path)
+    from .pipeline.annotate import annotate_batch
+    stats = annotate_batch(conn, section=section,
+                           use_l3=use_l3,
+                           cfg_llm=cfg.section("llm") if use_l3 else None)
+    click.echo(f"标注完成: {stats}")
 
 
 @main.command()
@@ -175,8 +181,13 @@ def report(period: str, month: str | None) -> None:
 
 @main.command()
 def quality() -> None:
-    """数据质量报告。"""
-    _todo("quality")
+    """数据质量报告（基础版；完整版 Task 27 增强）。"""
+    cfg = _cfg()
+    conn = init_db(cfg.db_path)
+    n = conn.execute("SELECT COUNT(*) n FROM questions").fetchone()["n"]
+    by_source = {r["source_type"]: r["n"] for r in conn.execute(
+        "SELECT source_type, COUNT(*) n FROM questions GROUP BY source_type")}
+    click.echo(f"n_questions={n} by_source={by_source}")
 
 
 @main.group()

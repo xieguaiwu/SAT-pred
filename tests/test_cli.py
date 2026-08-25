@@ -39,3 +39,14 @@ def test_collect_synth_end_to_end(tmp_path, monkeypatch):
     conn = init_db(db)
     n = conn.execute("SELECT COUNT(*) n FROM questions").fetchone()[0]
     assert n >= 40
+
+
+def test_quality_smoke(tmp_path, monkeypatch):
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    db = tmp_path / "data" / "q.db"
+    monkeypatch.chdir(root)
+    monkeypatch.setattr("satpred.cli._cfg", lambda: _fake_cfg(db))
+    result = CliRunner().invoke(main, ["quality"])
+    assert result.exit_code == 0
+    assert "n_questions" in result.output
