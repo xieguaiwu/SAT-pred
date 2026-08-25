@@ -22,14 +22,25 @@ def _get_json(url: str, headers: dict, params: dict | None = None) -> dict:
     return resp.json()
 
 
+def _post_form(url: str, headers: dict, data: dict,
+               auth: tuple[str, str] | None = None) -> dict:
+    """OAuth form POST（Reddit access_token 端点要求 POST + HTTP Basic auth）。"""
+    import httpx
+    resp = httpx.post(url, headers=headers, data=data, auth=auth, timeout=30)
+    resp.raise_for_status()
+    return resp.json()
+
+
 class RedditAdapter:
     name = "reddit"
 
     def __init__(self, subreddit: str = "SAT", max_comments: int = 2000,
-                 client_id: str | None = None, client_secret: str | None = None,
+                 max_pages: int = 15, client_id: str | None = None,
+                 client_secret: str | None = None,
                  user_agent: str = "satpred/0.1"):
         self.subreddit = subreddit
         self.max_comments = max_comments
+        self.max_pages = max_pages
         self.client_id = client_id or os.environ.get("REDDIT_CLIENT_ID")
         self.client_secret = client_secret or os.environ.get("REDDIT_CLIENT_SECRET")
         self.user_agent = user_agent
@@ -39,11 +50,26 @@ class RedditAdapter:
             raise SourceError("Reddit OAuth 凭证缺失（REDDIT_CLIENT_ID/SECRET）")
         try:
             token = self._auth_token()
-            posts = _get_json(
-                f"https://oauth.reddit.com/r/{self.subreddit}/new",
-                headers={"Authorization": f"bearer {token}",
-                         "User-Agent": self.user_agent},
-                params={"limit": 25}).get("data", {}).get("children", [])
+            headers = {"Authorization": f"bearer {token}",
+                       "User-Agent": self.user_agent}
+            posts: list[dict] = []
+            after = None
+            for _ in range(self.max_pages):
+                params: dict = {"limit": 100}
+                if after:
+                    params["after"] = after
+                data = _get_json(
+                    f"https://oauth.reddit.com/r/{self.subreddit}/new",
+                    headers=headers, params=params).get("data", {})
+                children = data.get("children", [])
+                if not children:
+                    break
+                posts.extend(children)
+                after = data.get("after")
+                # 已全部早于 since → 停止翻页
+                oldest = children[-1].get("data", {}).get("created_utc", 0)
+                if not after or not oldest or                         datetime.fromtimestamp(oldest).strftime("%Y-%m-%d") < since:
+                    break
         except Exception as e:  # noqa: BLE001 —— 单源失败隔离
             raise SourceError(f"Reddit 拉取失败: {e}") from e
 
@@ -71,10 +97,11 @@ class RedditAdapter:
         return out
 
     def _auth_token(self) -> str:
-        resp = _get_json(
+        resp = _post_form(
             "https://www.reddit.com/api/v1/access_token",
             headers={"User-Agent": self.user_agent},
-            params={"grant_type": "client_credentials"})
+            data={"grant_type": "client_credentials"},
+            auth=(self.client_id, self.client_secret))
         token = resp.get("access_token")
         if not token:
             raise SourceError("Reddit OAuth token 缺失")

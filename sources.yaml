@@ -14,11 +14,15 @@
   adapter: satpred.collector.qas.QasAdapter
   export_dir: data/imports/qas
 - name: reddit
-  enabled: true
+  # 2026-08-25 用户决策：跳过 Reddit 源（Reddit Responsible Builder Policy 合规顾虑）。
+  # 代码已就绪（OAuth POST+Basic、分页、信号聚合）；如日后启用：改 enabled: true
+  # 并注入 REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET（须用户账号注册 script app）。
+  enabled: false
   schedule: post-exam+48h
   adapter: satpred.signals.reddit.RedditAdapter
   subreddit: SAT
   max_comments: 2000
+  max_pages: 15
 - name: synth
   enabled: false
   adapter: satpred.collector.synth.SynthAdapter

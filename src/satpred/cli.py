@@ -81,6 +81,12 @@ def collect(source: str | None, since: str, synth: bool) -> None:
     for name, adapter in adapters:
         try:
             raw_items = adapter.fetch(since, cfg.raw_dir)
+            # Reddit 等信号源：抓取后聚合 mentions/难度 → signals + sessions 表
+            if name == "reddit" or getattr(adapter, "commit_hook", False):
+                from .signals.reddit import commit_signals
+                pulled_at = datetime.now().isoformat(timespec="seconds")
+                n_sig = commit_signals(conn, raw_items, pulled_at)
+                click.echo(f"📈 {name}: 信号聚合 {n_sig} 条")
         except SourceError as e:
             click.echo(f"⚠️ 源 {name} 抓取失败（跳过，不影响其他源）: {e}", err=True)
             continue
